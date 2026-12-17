@@ -1,0 +1,36 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Bien dich va dong goi IPA
+        run: |
+          set -e
+          mkdir -p Payload/Monitor.app
+          xcrun --sdk iphoneos swiftc \
+            -target arm64-apple-ios16.0 \
+            -parse-as-library \
+            -framework SwiftUI \
+            -framework Charts \
+            -O \
+            App.swift \
+            -o Payload/Monitor.app/Monitor
+          cp Info.plist Payload/Monitor.app/Info.plist
+          zip -r Monitor.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Monitor-ipa
+          path: Monitor.ipa
+          if-no-files-found: error
+
